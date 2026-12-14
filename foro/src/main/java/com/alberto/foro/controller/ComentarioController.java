@@ -70,8 +70,8 @@ public class ComentarioController {
     }
 
     @DeleteMapping("/eliminar-{id}")
-    ResponseEntity<Void> eliminar(@PathVariable Long id){
-            comentarioService.eliminar(id);
+    ResponseEntity<Void> eliminar(@PathVariable Long id, Authentication authentication){
+            comentarioService.eliminar(id, authentication);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 

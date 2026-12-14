@@ -113,8 +113,8 @@ public class AdminInitializer implements ApplicationRunner {
                 .builder()
                     .titulo("Torneo de FIFA")
                     .autor(admin)
-                    .fechaInicioEvento(LocalDateTime.of(2026, 12, 5, 18, 0))
-                    .fechaTerminoEvento(LocalDateTime.of(2026, 12, 5, 23, 0))
+                    .fechaInicioEvento(LocalDateTime.of(2027, 12, 5, 18, 0))
+                    .fechaTerminoEvento(LocalDateTime.of(2027, 12, 5, 23, 0))
                     .ubicacion("Gimnasio Municipal, Rancagua")
                     .region(RegionEnum.LIBERTADOR_BERNARDO_O1HIGGINS)
                 .build(),
@@ -122,8 +122,8 @@ public class AdminInitializer implements ApplicationRunner {
                 .builder()
                     .titulo("Noche de Smash Bros")
                     .autor(admin)
-                    .fechaInicioEvento(LocalDateTime.of(2026, 12, 12, 20, 0))
-                    .fechaTerminoEvento(LocalDateTime.of(2026, 12, 13, 1, 0))
+                    .fechaInicioEvento(LocalDateTime.of(2027, 12, 12, 20, 0))
+                    .fechaTerminoEvento(LocalDateTime.of(2027, 12, 13, 1, 0))
                     .ubicacion("Club Gamer Centro, Santiago")
                     .region(RegionEnum.METROPOLITANA)
                 .build(),
@@ -131,8 +131,8 @@ public class AdminInitializer implements ApplicationRunner {
                 .builder()
                     .titulo("LAN Party de Verano")
                     .autor(admin)
-                    .fechaInicioEvento(LocalDateTime.of(2026, 12, 19, 15, 0))
-                    .fechaTerminoEvento(LocalDateTime.of(2026, 12, 20, 10, 0))
+                    .fechaInicioEvento(LocalDateTime.of(2027, 12, 19, 15, 0))
+                    .fechaTerminoEvento(LocalDateTime.of(2027, 12, 20, 10, 0))
                     .ubicacion("Centro de Eventos, Puerto Montt")
                     .region(RegionEnum.LOS_LAGOS)
                 .build(),

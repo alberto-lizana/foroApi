@@ -7,7 +7,7 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -54,6 +54,7 @@ public class SecurityConfig {
 
         http
             .securityMatcher("/api/**")
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             
             // CSRF deshabilitado únicamente para la API REST,
             // que utiliza autenticación JWT mediante Authorization: Bearer
@@ -70,23 +71,53 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers("/api/rol/**").hasRole(ADMINISTRADOR)
-        
+
                 .requestMatchers("/api/usuario/perfil").authenticated()
                 .requestMatchers("/api/usuario/obtener/**").hasRole(ADMINISTRADOR)
                 .requestMatchers("/api/usuario/crear").permitAll()
-
                 .requestMatchers("/api/usuario/borrar-logico/{id}").hasAnyRole(ADMINISTRADOR, MODERADOR)
                 .requestMatchers("/api/usuario/borrar/{id}").hasRole(ADMINISTRADOR)
-
                 .requestMatchers("/api/usuario-rol/asignar-rol").hasRole(ADMINISTRADOR)
 
+                .requestMatchers(HttpMethod.GET,
+                    "/api/evento/obtener-todos-activos",
+                    "/api/evento/obtener-activos-{id:\\d+}",
+                    "/api/evento/obtener-regiones").permitAll()
 
-                .requestMatchers("/api/evento/**").permitAll()
-                .requestMatchers("/api/comentario/**").permitAll()
+                .requestMatchers(HttpMethod.GET, 
+                    "/api/evento/obtener-todos",
+                    "/api/evento/obtener-{id:\\d+}").hasAnyRole(ADMINISTRADOR, MODERADOR)
+                
+                .requestMatchers(HttpMethod.POST, "/api/evento/crear")
+                    .hasAnyRole(ADMINISTRADOR, MODERADOR)
+                
+                .requestMatchers(HttpMethod.PUT, "/api/evento/modificar")
+                    .hasAnyRole(ADMINISTRADOR, MODERADOR)
+                
+                .requestMatchers(HttpMethod.PATCH, "/api/evento/borrar-logico-{id:\\d+}")
+                    .hasAnyRole(ADMINISTRADOR, MODERADOR)
+                
+                .requestMatchers(HttpMethod.DELETE, "/api/evento/borrar-fisico-{id:\\d+}").hasAnyRole(ADMINISTRADOR, MODERADOR)
+
+                .requestMatchers(HttpMethod.GET, "/api/comentario/obtener-por-evento-{id:\\d+}")
+                    .permitAll()
+                .requestMatchers(HttpMethod.GET,
+                    "/api/comentario/obtener-todos",
+                    "/api/comentario/obtener-{id:\\d+}").hasAnyRole(ADMINISTRADOR, MODERADOR)
+
+                .requestMatchers(HttpMethod.POST, "/api/comentario/crear")
+                    .authenticated()
+                
+                .requestMatchers(HttpMethod.PUT, "/api/comentario/modificar")
+                    .authenticated()
+                
+                .requestMatchers(HttpMethod.DELETE, "/api/comentario/eliminar-{id:\\d+}")
+                    .authenticated()
+
+                .requestMatchers("/api/auth/**").permitAll()
 
                 .anyRequest().authenticated()
             );
-
         return http.build();
     }
 

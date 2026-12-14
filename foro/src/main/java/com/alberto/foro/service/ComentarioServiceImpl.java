@@ -109,12 +109,22 @@ public class ComentarioServiceImpl implements ComentarioService {
 
     @Transactional
     @Override
-    public void eliminar(Long id) {
+    public void eliminar(Long id, Authentication authentication) {
         Comentario comentario = comentarioRepository.obtenerPorId(id)
             .orElseThrow(() -> new ComentarioNoEncntradoException(COMENTARIO_NO_ENCONTRADO));
 
-        comentario.getEscritor().getComentarios().remove(comentario);
-        comentario.getEvento().getComentarios().remove(comentario);
+        boolean esAutor = comentario.getEscritor().getUsername()
+            .equals(authentication.getName());
+
+        boolean esModeradorOAdmin = authentication.getAuthorities().stream()
+            .anyMatch(autoridad ->
+                autoridad.getAuthority().equals("ROLE_MODERADOR") ||
+                autoridad.getAuthority().equals("ROLE_ADMINISTRADOR")
+            );
+
+        if (!esAutor && !esModeradorOAdmin) {
+            throw new AccesoNoAutorizadoException(ACCESO_NO_AUTORIZADO);
+        }
 
         comentarioRepository.delete(comentario);
     }

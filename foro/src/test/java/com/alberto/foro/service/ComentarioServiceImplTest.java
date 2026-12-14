@@ -5,9 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
+
+import java.util.Collections;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -308,28 +313,107 @@ class ComentarioServiceImplTest {
     }
 
 
+
     @Test
     void eliminar_ComentarioNoExiste_LanzaExcepcion() {
+
+        Authentication authentication = mock(Authentication.class);
 
         when(comentarioRepository.obtenerPorId(1L))
             .thenReturn(Optional.empty());
 
-        assertThrows(ComentarioNoEncntradoException.class, () -> 
-            comentarioService.eliminar(1L));
+        assertThrows(ComentarioNoEncntradoException.class, () ->
+            comentarioService.eliminar(1L, authentication));
+
+        verify(comentarioRepository, never()).delete(any(Comentario.class));
     }
 
 
     @Test
-    void eliminar_ComentarioExiste_EliminaComentario() {
+    void eliminar_UsuarioEsAutor_EliminaComentario() {
+
+        Authentication authentication = crearAuthenticationParaEliminar("usuario");
 
         when(comentarioRepository.obtenerPorId(1L))
             .thenReturn(Optional.of(comentario));
 
-        comentarioService.eliminar(1L);
+        comentarioService.eliminar(1L, authentication);
 
         assertFalse(usuario.getComentarios().contains(comentario));
         assertFalse(evento.getComentarios().contains(comentario));
 
         verify(comentarioRepository).delete(comentario);
     }
+
+
+    @Test
+    void eliminar_UsuarioNoEsAutorNiModeradorNiAdmin_LanzaExcepcion() {
+
+        Authentication authentication = crearAuthenticationParaEliminar("otroUsuario");
+
+        when(comentarioRepository.obtenerPorId(1L))
+            .thenReturn(Optional.of(comentario));
+
+        assertThrows(AccesoNoAutorizadoException.class, () ->
+            comentarioService.eliminar(1L, authentication));
+
+        verify(comentarioRepository, never()).delete(any(Comentario.class));
+    }
+
+
+    @Test
+    void eliminar_UsuarioEsModerador_EliminaComentario() {
+
+        Authentication authentication = crearAuthenticationConRol(
+            "moderador",
+            "ROLE_MODERADOR"
+        );
+
+        when(comentarioRepository.obtenerPorId(1L))
+            .thenReturn(Optional.of(comentario));
+
+        comentarioService.eliminar(1L, authentication);
+
+        verify(comentarioRepository).delete(comentario);
+    }
+
+
+    @Test
+    void eliminar_UsuarioEsAdministrador_EliminaComentario() {
+
+        Authentication authentication = crearAuthenticationConRol(
+            "administrador",
+            "ROLE_ADMINISTRADOR"
+        );
+
+        when(comentarioRepository.obtenerPorId(1L))
+            .thenReturn(Optional.of(comentario));
+
+        comentarioService.eliminar(1L, authentication);
+
+        verify(comentarioRepository).delete(comentario);
+    }
+
+
+    private Authentication crearAuthenticationParaEliminar(String username) {
+        Authentication authentication = mock(Authentication.class);
+
+        when(authentication.getName()).thenReturn(username);
+        when(authentication.getAuthorities()).thenReturn(List.of());
+
+        return authentication;
+    }
+
+
+    private Authentication crearAuthenticationConRol(String username, String rol) {
+        Authentication authentication = mock(Authentication.class);
+
+        when(authentication.getName()).thenReturn(username);
+
+        doReturn(Collections.singletonList(new SimpleGrantedAuthority(rol)))
+            .when(authentication).getAuthorities();
+
+        return authentication;
+    }
+
 }

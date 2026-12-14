@@ -423,20 +423,23 @@ class ComentarioControllerTest {
     @Test
     void eliminar_IdValido_RetornaNoContent() throws Exception {
 
-        mockMvc.perform(delete(BASE + "/eliminar-1"))
+        mockMvc.perform(delete(BASE + "/eliminar-1")
+            .principal(authentication))
             .andExpect(status().isNoContent())
             .andExpect(content().string(""));
 
-        verify(comentarioService).eliminar(1L);
+        verify(comentarioService).eliminar(1L, authentication);
     }
 
 
     @Test
     void eliminar_IdNoNumerico_RetornaBadRequest() throws Exception {
 
-        mockMvc.perform(delete(BASE + "/eliminar-abc"))
+        mockMvc.perform(delete(BASE + "/eliminar-abc")
+            .principal(authentication))
             .andExpect(status().isBadRequest());
 
         verifyNoInteractions(comentarioService);
     }
+
 }

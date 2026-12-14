@@ -20,5 +20,5 @@ public interface ComentarioService {
 
     ComentarioResponseDto modificar(ComentarioModificarRequestDto dto, Authentication authentication);
     
-    void eliminar(Long id);
+    void eliminar(Long id, Authentication authentication);
 }

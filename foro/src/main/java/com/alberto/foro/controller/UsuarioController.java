@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.alberto.foro.dto.UsuarioModificarRequestDto;
 import com.alberto.foro.dto.UsuarioRequestDto;
 import com.alberto.foro.dto.UsuarioResponseDto;
 import com.alberto.foro.service.UsuarioService;
@@ -49,7 +51,12 @@ public class UsuarioController {
     ResponseEntity<UsuarioResponseDto> crear(@Valid @RequestBody UsuarioRequestDto dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.crear(dto));
     }
-    
+
+    @PutMapping("/modificar")
+    ResponseEntity<UsuarioResponseDto> crear(@Valid @RequestBody UsuarioModificarRequestDto dto, Authentication authentication){
+        return ResponseEntity.ok().body(usuarioService.modificar(dto, authentication.getName()));
+    }
+
     @PatchMapping("/borrar-logico/{id}")
     ResponseEntity<UsuarioResponseDto> borrarL(@PathVariable Long id){
         usuarioService.borrarLogico(id);

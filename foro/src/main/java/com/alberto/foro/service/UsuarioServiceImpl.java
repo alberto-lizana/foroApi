@@ -6,10 +6,12 @@ import static com.alberto.foro.config.ErroresConstantes.CREDENCIALES_EXISTENTES;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.alberto.foro.dto.UsuarioModificarRequestDto;
 import com.alberto.foro.dto.UsuarioRequestDto;
 import com.alberto.foro.dto.UsuarioResponseDto;
 import com.alberto.foro.enums.RolEnum;
@@ -123,4 +125,25 @@ public class UsuarioServiceImpl implements UsuarioService {
         return UsuarioMapper.toDto(usuarioRepository.findByUsername(username)
             .orElseThrow(() -> new UsuarioNoEncontradoException(USUARIO_NO_ENCONTRADO)));
     }
+
+
+    @Transactional
+    @Override
+    public UsuarioResponseDto modificar(UsuarioModificarRequestDto dto, String username) {
+        Usuario usuario = usuarioRepository.findByUsername(username)
+            .orElseThrow(() -> new UsuarioNoEncontradoException(USUARIO_NO_ENCONTRADO));
+
+        if (dto.nombre() != null &&
+            !Objects.equals(dto.nombre(), usuario.getNombre())) {
+            usuario.setNombre(dto.nombre());
+        }
+
+        if (dto.appat() != null &&
+            !Objects.equals(dto.appat(), usuario.getAppat())) {
+            usuario.setAppat(dto.appat());
+        }
+
+        return UsuarioMapper.toDto(usuario);
+    }
+
 }

@@ -1,0 +1,20 @@
+services:
+  backend:
+    image: foro-backend:latest
+    container_name: foro-backend
+    ports:
+      - "8083:8083"
+    env_file:
+      - .env
+    volumes:
+      - "D:/Wallet_AC6ILM6T53TV9DYX:/app/wallet:ro"
+    restart: unless-stopped
+
+  frontend:
+    image: foro-frontend:latest
+    container_name: foro-frontend
+    ports:
+      - "4203:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
