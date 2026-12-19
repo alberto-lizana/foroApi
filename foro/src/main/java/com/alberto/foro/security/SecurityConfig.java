@@ -55,6 +55,25 @@ public class SecurityConfig {
         http
             .securityMatcher("/api/**")
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
+                        .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp
+                    .policyDirectives(
+                        "default-src 'self'; " +
+                        "script-src 'self' https://cdn.jsdelivr.net; " +
+                        "style-src 'self' https://cdn.jsdelivr.net; " +
+                        "img-src 'self' data:; " +
+                        "font-src 'self' data:; " +
+                        "object-src 'none'; " +
+                        "frame-ancestors 'none'; " +
+                        "base-uri 'self'; " +
+                        "form-action 'self'; " +
+                        "frame-src 'none'; " +
+                        "manifest-src 'self'; " +
+                        "worker-src 'self';"
+                    )
+                )
+                        )
             
             // CSRF deshabilitado únicamente para la API REST,
             // que utiliza autenticación JWT mediante Authorization: Bearer
